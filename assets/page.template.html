@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>{{TITLE}}</title>
+<style>
+{{CSS}}
+</style>
+{{CUSTOM_STYLE}}
+</head>
+<body data-progress-key="{{PROGRESS_KEY}}" style="--nav-count:{{NAV_COUNT}}">
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark">{{BRAND_MARK}}</span><span>{{BRAND}}</span></div>
+    <div class="top-actions">
+      <button class="text-btn" type="button" data-font-toggle aria-label="切换字号">A＋</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-bar" data-scroll-progress></div></div>
+</div>
+
+<header class="hero{{HERO_SINGLE}}">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">{{EYEBROW}}</div>
+        <h1>{{H1}}</h1>
+        <p class="hero-copy">{{LEAD}}</p>
+        <div class="hero-buttons"><a class="primary" href="#{{FIRST_ID}}">开始学习 ↓</a></div>
+        <div class="hero-meta">{{HERO_META}}</div>
+      </div>
+      {{HERO_ART_BLOCK}}
+    </div>
+  </div>
+</header>
+
+<div class="layout wrap">
+  <aside class="side">
+    <p class="side-title">本课目录</p>
+    <nav class="toc" data-cw-toc>{{TOC}}</nav>
+    <div class="side-card"><b>学习进度</b><span data-cw-progress-text>0 / {{TOTAL}} 章</span><div class="side-progress-bar"><i data-cw-progress-fill></i></div></div>
+  </aside>
+  <main class="content">
+{{SECTIONS}}
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div><b>{{FOOTER_TITLE}}</b><p>{{FOOTER_TEXT}}</p></div>
+    <p class="small">{{FOOTER_NOTE}}</p>
+  </div>
+</footer>
+
+<nav class="bottom-nav" data-cw-bottom>{{BOTTOM_NAV}}</nav>
+
+<script>
+{{JS}}
+</script>
+{{CUSTOM_SCRIPT}}
+</body>
+</html>

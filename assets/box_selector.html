@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投影幕布区域框选工具</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #1f2937;
+    overflow: hidden;
+  }
+
+  header { padding: 12px 16px 6px; }
+  header h1 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  header p { margin: 0; font-size: 13px; color: #4b5563; line-height: 1.6; }
+  header code { background: #eef1f5; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+  #toolbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 6px 16px;
+  }
+  button {
+    font: inherit; font-size: 13px;
+    border: 1px solid #d1d5db; background: #fff; color: #1f2937;
+    padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  }
+  button:hover { background: #f3f4f6; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  #pick { font-weight: 600; }
+  #copy {
+    background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600;
+  }
+  #copy:hover:not(:disabled) { background: #1d4ed8; }
+  #copy:disabled { opacity: .45; }
+  #zoomLabel { font-size: 13px; color: #6b7280; min-width: 44px; text-align: center; }
+
+  #coordPanel {
+    display: flex; gap: 18px; flex-wrap: wrap; align-items: center;
+    padding: 4px 16px 8px; font-size: 13px; color: #374151;
+  }
+  #coordPanel .label { color: #6b7280; margin-right: 4px; }
+  #coordPanel b { font-variant-numeric: tabular-nums; color: #111827; }
+
+  #viewport {
+    position: relative; flex: 1; margin: 0 16px 16px;
+    border: 1px solid #d1d5db; background: #e5e7eb;
+    overflow: hidden; border-radius: 8px; cursor: crosshair;
+  }
+  #viewport.panning { cursor: grab; }
+  #viewport.drop { outline: 2px dashed #2563eb; outline-offset: -8px; }
+
+  #stage { position: absolute; top: 0; left: 0; display: none; }
+  #viewport.loaded #stage { display: block; }
+  #stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block; user-select: none; pointer-events: none;
+  }
+
+  #hint {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 24px;
+    font-size: 14px; line-height: 1.9; color: #6b7280;
+    pointer-events: none;
+  }
+  #hint code { background: #d9dde3; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  #viewport.loaded #hint { display: none; }
+
+  #rect {
+    position: absolute; border: 2px solid #2563eb;
+    background: rgba(37, 99, 235, 0.12); cursor: move;
+    display: none;
+  }
+  #rect.visible { display: block; }
+
+  .handle {
+    position: absolute; width: 12px; height: 12px;
+    background: #fff; border: 2px solid #2563eb; border-radius: 2px;
+    transform: translate(-50%, -50%); z-index: 3;
+  }
+  .handle[data-h="nw"] { left: 0;    top: 0;    cursor: nwse-resize; }
+  .handle[data-h="ne"] { left: 100%; top: 0;    cursor: nesw-resize; }
+  .handle[data-h="sw"] { left: 0;    top: 100%; cursor: nesw-resize; }
+  .handle[data-h="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+  .handle[data-h="n"]  { left: 50%;  top: 0;    cursor: ns-resize; }
+  .handle[data-h="s"]  { left: 50%;  top: 100%; cursor: ns-resize; }
+  .handle[data-h="w"]  { left: 0;    top: 50%;  cursor: ew-resize; }
+  .handle[data-h="e"]  { left: 100%; top: 50%; cursor: ew-resize; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>投影幕布区域框选工具</h1>
+    <p>
+      先<strong>选择或拖入一张图片</strong>（教室监控截图 / 投影画面），再用鼠标左键在画面中<strong>拖拽画出矩形框</strong>，框住投影幕布（PPT 显示区域）。
+      滚轮<strong>缩放</strong>；按住<code>空格</code>或鼠标右键拖拽<strong>平移</strong>；
+      画好后可拖动<strong>四角 / 边</strong>微调，拖动框内部可整体移动。
+      坐标为<strong>原图像素坐标</strong>（尺寸见下方「图片尺寸」），与显示缩放无关。
+    </p>
+  </header>
+
+  <div id="toolbar">
+    <button id="pick" title="从本机选一张图片">选择图片…</button>
+    <input id="file" type="file" accept="image/*" hidden>
+    <button id="zoomIn" title="放大">＋ 放大</button>
+    <button id="zoomOut" title="缩小">－ 缩小</button>
+    <button id="reset" title="适应窗口并居中">复位视图</button>
+    <span id="zoomLabel">100%</span>
+    <button id="clear">清除框选</button>
+    <button id="copy" disabled>确认并复制坐标</button>
+  </div>
+
+  <div id="coordPanel">
+    <span><span class="label">图片尺寸：</span><b id="vNat">未载入</b></span>
+    <span><span class="label">左上 (x1, y1)：</span><b>(<span id="vX1">-</span>, <span id="vY1">-</span>)</b></span>
+    <span><span class="label">右下 (x2, y2)：</span><b>(<span id="vX2">-</span>, <span id="vY2">-</span>)</b></span>
+    <span><span class="label">宽 × 高：</span><b><span id="vW">-</span> × <span id="vH">-</span></b></span>
+  </div>
+
+  <div id="viewport">
+    <div id="stage">
+      <img id="img" draggable="false" alt="">
+      <div id="rect">
+        <div class="handle" data-h="nw"></div>
+        <div class="handle" data-h="ne"></div>
+        <div class="handle" data-h="sw"></div>
+        <div class="handle" data-h="se"></div>
+        <div class="handle" data-h="n"></div>
+        <div class="handle" data-h="s"></div>
+        <div class="handle" data-h="w"></div>
+        <div class="handle" data-h="e"></div>
+      </div>
+    </div>
+    <div id="hint">
+      <div>
+        把图片拖到这里，或点「选择图片…」<br>
+        由本地服务带图打开时可用 <code>?img=相对课节目录的路径</code>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  var NAT_W = 0, NAT_H = 0;   // 图片载入后取 naturalWidth / naturalHeight
+  var loaded = false;
+  var MIN_SIZE = 5;
+  var ZOOM_MIN = 0.1, ZOOM_MAX = 8;
+
+  var viewport = document.getElementById('viewport');
+  var stage = document.getElementById('stage');
+  var img = document.getElementById('img');
+  var hint = document.getElementById('hint');
+  var rectEl = document.getElementById('rect');
+
+  var elNat = document.getElementById('vNat');
+  var elX1 = document.getElementById('vX1'), elY1 = document.getElementById('vY1');
+  var elX2 = document.getElementById('vX2'), elY2 = document.getElementById('vY2');
+  var elW = document.getElementById('vW'), elH = document.getElementById('vH');
+  var zoomLabel = document.getElementById('zoomLabel');
+  var btnPick = document.getElementById('pick');
+  var fileInput = document.getElementById('file');
+  var btnCopy = document.getElementById('copy');
+  var btnClear = document.getElementById('clear');
+  var btnReset = document.getElementById('reset');
+  var btnZoomIn = document.getElementById('zoomIn');
+  var btnZoomOut = document.getElementById('zoomOut');
+
+  var zoom = 1;
+  var panX = 0, panY = 0;
+  var box = null; // {x1, y1, x2, y2} 原图像素坐标
+
+  var mode = null; // 'draw' | 'pan' | 'resize' | 'move'
+  var drawStart = null;
+  var resizeHandle = null;
+  var moveStart = null;
+  var panStart = null;
+  var spaceKey = false;
+  var blobUrl = null;
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function applyTransform() {
+    stage.style.width = (NAT_W * zoom) + 'px';
+    stage.style.height = (NAT_H * zoom) + 'px';
+    stage.style.left = panX + 'px';
+    stage.style.top = panY + 'px';
+    zoomLabel.textContent = Math.round(zoom * 100) + '%';
+    renderRect();
+  }
+
+  function center() {
+    panX = (viewport.clientWidth - NAT_W * zoom) / 2;
+    panY = (viewport.clientHeight - NAT_H * zoom) / 2;
+  }
+
+  function fit() {
+    if (!loaded) return;
+    var vw = viewport.clientWidth, vh = viewport.clientHeight;
+    if (vw <= 0 || vh <= 0) return;
+    zoom = clamp(Math.min(vw / NAT_W, vh / NAT_H) * 0.95, ZOOM_MIN, ZOOM_MAX);
+    center();
+    applyTransform();
+  }
+
+  function clientToNatural(e) {
+    var r = stage.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom };
+  }
+
+  function zoomAt(factor) {
+    if (!loaded) return;
+    var newZoom = clamp(zoom * factor, ZOOM_MIN, ZOOM_MAX);
+    var k = newZoom / zoom;
+    var cx = viewport.clientWidth / 2;
+    var cy = viewport.clientHeight / 2;
+    var stageCX = cx - panX, stageCY = cy - panY;
+    panX = cx - stageCX * k;
+    panY = cy - stageCY * k;
+    zoom = newZoom;
+    applyTransform();
+  }
+
+  function renderRect() {
+    if (!box) {
+      rectEl.classList.remove('visible');
+      elX1.textContent = elY1.textContent = elX2.textContent = elY2.textContent = '-';
+      elW.textContent = elH.textContent = '-';
+      btnCopy.disabled = true;
+      return;
+    }
+    rectEl.classList.add('visible');
+    var z = zoom;
+    rectEl.style.left = (box.x1 * z) + 'px';
+    rectEl.style.top = (box.y1 * z) + 'px';
+    rectEl.style.width = ((box.x2 - box.x1) * z) + 'px';
+    rectEl.style.height = ((box.y2 - box.y1) * z) + 'px';
+
+    elX1.textContent = Math.round(box.x1);
+    elY1.textContent = Math.round(box.y1);
+    elX2.textContent = Math.round(box.x2);
+    elY2.textContent = Math.round(box.y2);
+    elW.textContent = Math.round(box.x2 - box.x1);
+    elH.textContent = Math.round(box.y2 - box.y1);
+    btnCopy.disabled = false;
+  }
+
+  function applyResize(h, p) {
+    if (!box) return;
+    var x1 = box.x1, y1 = box.y1, x2 = box.x2, y2 = box.y2;
+    var cx = clamp(p.x, 0, NAT_W), cy = clamp(p.y, 0, NAT_H);
+    switch (h) {
+      case 'nw': x1 = Math.min(cx, x2 - MIN_SIZE); y1 = Math.min(cy, y2 - MIN_SIZE); break;
+      case 'ne': x2 = Math.max(cx, x1 + MIN_SIZE); y1 = Math.min(cy, y2 - MIN_SIZE); break;
+      case 'sw': x1 = Math.min(cx, x2 - MIN_SIZE); y2 = Math.max(cy, y1 + MIN_SIZE); break;
+      case 'se': x2 = Math.max(cx, x1 + MIN_SIZE); y2 = Math.max(cy, y1 + MIN_SIZE); break;
+      case 'n':  y1 = Math.min(cy, y2 - MIN_SIZE); break;
+      case 's':  y2 = Math.max(cy, y1 + MIN_SIZE); break;
+      case 'w':  x1 = Math.min(cx, x2 - MIN_SIZE); break;
+      case 'e':  x2 = Math.max(cx, x1 + MIN_SIZE); break;
+    }
+    box = { x1: x1, y1: y1, x2: x2, y2: y2 };
+    renderRect();
+  }
+
+  // ---- 载入图片 ----
+  function setImage(src) {
+    img.onload = function () {
+      NAT_W = img.naturalWidth;
+      NAT_H = img.naturalHeight;
+      loaded = true;
+      box = null;
+      viewport.classList.add('loaded');
+      elNat.textContent = NAT_W + ' × ' + NAT_H;
+      fit();
+    };
+    img.onerror = function () {
+      loaded = false;
+      viewport.classList.remove('loaded');
+      elNat.textContent = '未载入';
+      hint.firstElementChild.textContent = '图片载入失败：' + src;
+    };
+    img.src = src;
+  }
+
+  function loadFile(f) {
+    if (!f || (f.type && f.type.indexOf('image/') !== 0)) return;
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    blobUrl = URL.createObjectURL(f);
+    setImage(blobUrl);
+  }
+
+  btnPick.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    loadFile(fileInput.files && fileInput.files[0]);
+    fileInput.value = '';
+  });
+
+  window.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    viewport.classList.add('drop');
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!e.relatedTarget) { viewport.classList.remove('drop'); }
+  });
+  window.addEventListener('drop', function (e) {
+    e.preventDefault();
+    viewport.classList.remove('drop');
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) { loadFile(files[0]); }
+  });
+
+  // ---- 缩放（滚轮，以鼠标位置为中心） ----
+  viewport.addEventListener('wheel', function (e) {
+    if (!loaded) return;
+    e.preventDefault();
+    var r = stage.getBoundingClientRect();
+    var mx = e.clientX - r.left;
+    var my = e.clientY - r.top;
+    var newZoom = clamp(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), ZOOM_MIN, ZOOM_MAX);
+    var k = newZoom / zoom;
+    var vr = viewport.getBoundingClientRect();
+    panX = (e.clientX - vr.left) - mx * k;
+    panY = (e.clientY - vr.top) - my * k;
+    zoom = newZoom;
+    applyTransform();
+  }, { passive: false });
+
+  // ---- 平移（空格 / 中键 / 右键拖拽） ----
+  viewport.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  viewport.addEventListener('mousedown', function (e) {
+    if (!loaded) return;
+    if (e.button === 1 || e.button === 2 || spaceKey) {
+      e.preventDefault();
+      mode = 'pan';
+      panStart = { clientX: e.clientX, clientY: e.clientY, panX: panX, panY: panY };
+      return;
+    }
+    if (e.button === 0) {
+      // 左键：开始画框
+      mode = 'draw';
+      var p = clientToNatural(e);
+      box = { x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+      renderRect();
+    }
+  });
+
+  // ---- 框内拖动 = 整体移动 ----
+  rectEl.addEventListener('mousedown', function (e) {
+    if (e.target !== rectEl) return; // 手柄的 mousedown 已 stopPropagation
+    e.preventDefault();
+    e.stopPropagation();
+    mode = 'move';
+    moveStart = { clientX: e.clientX, clientY: e.clientY, box: { x1: box.x1, y1: box.y1, x2: box.x2, y2: box.y2 } };
+  });
+
+  // ---- 手柄 = 微调 ----
+  Array.prototype.forEach.call(rectEl.querySelectorAll('.handle'), function (h) {
+    h.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      mode = 'resize';
+      resizeHandle = h.getAttribute('data-h');
+    });
+  });
+
+  window.addEventListener('mousemove', function (e) {
+    if (mode === 'draw') {
+      var p = clientToNatural(e);
+      box.x2 = clamp(p.x, 0, NAT_W);
+      box.y2 = clamp(p.y, 0, NAT_H);
+      renderRect();
+    } else if (mode === 'pan') {
+      panX = panStart.panX + (e.clientX - panStart.clientX);
+      panY = panStart.panY + (e.clientY - panStart.clientY);
+      applyTransform();
+    } else if (mode === 'resize') {
+      applyResize(resizeHandle, clientToNatural(e));
+    } else if (mode === 'move') {
+      var dx = (e.clientX - moveStart.clientX) / zoom;
+      var dy = (e.clientY - moveStart.clientY) / zoom;
+      var w = box.x2 - box.x1, h = box.y2 - box.y1;
+      var nx = clamp(moveStart.box.x1 + dx, 0, NAT_W - w);
+      var ny = clamp(moveStart.box.y1 + dy, 0, NAT_H - h);
+      box = { x1: nx, y1: ny, x2: nx + w, y2: ny + h };
+      renderRect();
+    }
+  });
+
+  window.addEventListener('mouseup', function () {
+    mode = null;
+    resizeHandle = null;
+    moveStart = null;
+    panStart = null;
+  });
+
+  // ---- 空格键切换平移 ----
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') {
+      spaceKey = true;
+      e.preventDefault();
+      viewport.classList.add('panning');
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space') {
+      spaceKey = false;
+      viewport.classList.remove('panning');
+    }
+  });
+
+  // ---- 工具栏按钮 ----
+  btnZoomIn.addEventListener('click', function () { zoomAt(1.2); });
+  btnZoomOut.addEventListener('click', function () { zoomAt(1 / 1.2); });
+  btnReset.addEventListener('click', function () { fit(); });
+  btnClear.addEventListener('click', function () { box = null; renderRect(); });
+
+  btnCopy.addEventListener('click', function () {
+    if (!box) return;
+    var data = {
+      x1: Math.round(box.x1),
+      y1: Math.round(box.y1),
+      x2: Math.round(box.x2),
+      y2: Math.round(box.y2)
+    };
+    var json = JSON.stringify(data);
+    var done = function () {
+      var old = btnCopy.textContent;
+      btnCopy.textContent = '已复制 ✓';
+      setTimeout(function () { btnCopy.textContent = old; }, 1500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(json).then(done, function () { fallbackCopy(json, done); });
+    } else {
+      fallbackCopy(json, done);
+    }
+  });
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) { done(); }
+    else { alert('复制失败，请手动复制以下坐标：\n' + text); }
+  }
+
+  // ---- 初始化 ----
+  var q = new URLSearchParams(location.search).get('img');
+  if (q) { setImage(q); }
+
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', function () { if (!box) fit(); });
+  if (document.readyState === 'complete') { fit(); }
+  else { document.addEventListener('DOMContentLoaded', function () { fit(); }); }
+})();
+</script>
+</body>
+</html>

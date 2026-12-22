@@ -1,0 +1,516 @@
+<script type="application/json" id="cw-meta">
+{
+  "title": "函数的性态研究 · 交互课件",
+  "brand": "微积分 · 02.06",
+  "brandMark": "f",
+  "eyebrow": "Interactive Lesson · 一元函数微分学",
+  "h1": "看导数，<em>读懂</em>整条曲线",
+  "lead": "从一阶导数的符号读出升降，从驻点筛出极值，从二阶导数读出弯曲，最后把候选点列全求最值。本讲把判别法串成一条可以动手验证的路线。",
+  "heroMeta": ["6 个章节", "4 个交互实验", "约 30 分钟"],
+  "heroQuote": "一阶导数定升降，二阶导数定弯曲；条件永远比结论重要。",
+  "heroNotes": [["01", "先列候选点，再逐个判定"], ["02", "变号才是极值，不变号只是驻点"]],
+  "footerTitle": "第二章 · 一元函数微分学及其应用 / 2.6 函数的性态研究",
+  "footerText": "依据课程课件 0206 整理 · 含交互图像、完整例题、证明分步与即时练习",
+  "footerNote": "单文件离线课件 · 可调字号",
+  "progressKey": "cw-xingtai-0206-v1"
+}
+</script>
+
+<section class="lesson-section" id="s1" data-toc="01 从图像读出升降" data-short="升降">
+  <div class="section-head">
+    <div class="section-no">01</div>
+    <div>
+      <div class="section-kicker">OBSERVE FIRST</div>
+      <h2>导数符号为什么能决定升降</h2>
+      <p>先不写定理，只看曲线与它自己的导数之间发生了什么。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>一个可以拖动的例子</h3>
+    <p>取 <span class="math">f(x)=x³−3ax</span>（<span class="math">a&gt;0</span>）。拖动参数 <span class="math">a</span>，同时观察函数曲线与导函数 <span class="math">f′(x)=3x²−3a</span>：导数在零点两侧的符号，正好对应曲线的增与减。</p>
+  </div>
+
+  <div class="card lab">
+    <div class="lab-top">
+      <span class="tag orange">动态实验</span>
+      <h3>参数 a 改变时，极值点如何移动</h3>
+      <div class="slider-row">
+        <label for="pa">参数 a</label>
+        <input id="pa" type="range" min="0.2" max="2.5" step="0.1" value="1"
+               data-param="a" data-plot="plot1" data-decimals="1">
+        <output data-value-for="a">1.0</output>
+      </div>
+    </div>
+    <div class="plot-box" id="plot1" data-plot='{"fn":"x^3-3*a*x","domain":[-2.5,2.5],"ylim":4,"params":{"a":1},"probe":1.5,"label":"f","color":"#167c75","series":[{"fn":"3*x^2-3*a","color":"#5179a5","label":"f′"}],"lines":[{"type":"horizontal","y":0,"color":"#9daea6"}],"legend":[{"color":"#167c75","label":"f(x)=x³−3ax"},{"color":"#5179a5","label":"f′(x)=3x²−3a"}],"note":"蓝线在 x 轴下方时，绿线正在下降"}'></div>
+  </div>
+
+  <div class="graph-grid">
+    <div class="figure">
+      <svg viewBox="0 0 230 140" role="img" aria-label="导数大于零，曲线上升">
+        <path d="M18 115H215M30 128V15" stroke="#b9c2ba"/>
+        <path d="M35 110Q110 15 200 110" fill="none" stroke="#e76f51" stroke-width="3"/>
+        <circle cx="112" cy="59" r="5" fill="#173b3f"/>
+        <text x="88" y="42" fill="#173b3f" font-size="14">f′(x) &gt; 0</text>
+        <text x="93" y="135" fill="#647477" font-size="12">曲线上升</text>
+      </svg>
+    </div>
+    <div class="figure">
+      <svg viewBox="0 0 230 140" role="img" aria-label="导数小于零，曲线下降">
+        <path d="M18 25H215M30 10V125" stroke="#b9c2ba"/>
+        <path d="M35 30Q110 125 200 30" fill="none" stroke="#167c75" stroke-width="3"/>
+        <circle cx="112" cy="82" r="5" fill="#173b3f"/>
+        <text x="88" y="48" fill="#173b3f" font-size="14">f′(x) &lt; 0</text>
+        <text x="93" y="135" fill="#647477" font-size="12">曲线下降</text>
+      </svg>
+    </div>
+    <div class="figure">
+      <svg viewBox="0 0 230 140" role="img" aria-label="导数恒为零，函数为常数">
+        <path d="M18 115H215M30 128V15" stroke="#b9c2ba"/>
+        <path d="M35 72H200" fill="none" stroke="#5179a5" stroke-width="3"/>
+        <text x="83" y="56" fill="#173b3f" font-size="14">f′(x) ≡ 0</text>
+        <text x="93" y="135" fill="#647477" font-size="12">常数，不严格增</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card" data-cw-quiz>
+    <div class="quiz-item" data-answer="b">
+      <div class="quiz-q">1. 只知道 <span class="math">f′(x)≥0</span>，能断言 <span class="math">f</span> 在区间上严格递增吗？</div>
+      <div class="quiz-options">
+        <button class="quiz-option" type="button" data-v="a">能，导数非负就一定严格增</button>
+        <button class="quiz-option" type="button" data-v="b">不能，还要排除导数在某个子区间恒为零</button>
+        <button class="quiz-option" type="button" data-v="c">不能，导数必须处处大于零</button>
+      </div>
+      <div class="quiz-feedback" data-ok="正确。定理 6.1 的第 (2) 条要求「f′ 在任一子区间内不恒为零」。" data-no="注意「单调增」与「严格增」的差别：常数段是被排除的情形，但导数不必处处大于零。"></div>
+    </div>
+    <div class="quiz-score"><span>本题得分 <strong data-cw-score>0 / 1</strong></span><button class="text-btn" type="button" data-cw-quiz-reset>重做</button></div>
+  </div>
+
+  <button class="secondary complete-btn" type="button" data-complete="s1">标记本节已学完</button>
+  <div class="section-done" data-done-for="s1"></div>
+</section>
+
+<section class="lesson-section" id="s2" data-toc="02 单调性判别法" data-short="判别">
+  <div class="section-head">
+    <div class="section-no">02</div>
+    <div>
+      <div class="section-kicker">THE THEOREM</div>
+      <h2>定理 6.1 与它的证明链条</h2>
+      <p>把观察升级为严格结论，关键工具是 Lagrange 中值定理。</p>
+    </div>
+  </div>
+
+  <div class="card theorem">
+    <span class="theorem-tag">定理 6.1</span>
+    <h3>函数单调性的判别法</h3>
+    <p>设 <span class="math">f:I→ℝ</span> 在 <span class="math">I</span> 上连续、在 <span class="math">I°</span> 内可导。</p>
+    <div class="formula">f 在 I 上单调增(减) ⇔ f′(x) ≥ 0 (f′(x) ≤ 0)，∀x ∈ I°</div>
+    <div class="formula">f 严格单增(减) ⇔ f′(x) ≥ 0 (≤ 0)，且 f′ 在任一子区间内不恒为零</div>
+    <div class="condition-list">
+      <div class="condition"><b>连续</b>闭区间上连续</div>
+      <div class="condition"><b>可导</b>内部处处可导</div>
+      <div class="condition"><b>不恒零</b>严格增的附加条件</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">证明思路</span>
+    <h3>三步走完充分性</h3>
+    <ol class="steps">
+      <li><b>取两点并套用中值定理。</b>任取 <span class="math">x₁&lt;x₂∈I</span>，存在 <span class="math">ξ∈(x₁,x₂)</span> 使
+        <div class="formula">f(x₂) − f(x₁) = f′(ξ)(x₂ − x₁)</div>
+      </li>
+      <li><b>由符号得到单调。</b>因 <span class="math">f′(ξ)≥0</span> 且 <span class="math">x₂−x₁&gt;0</span>，故 <span class="math">f(x₂)≥f(x₁)</span>，即 <span class="math">f</span> 单调增。</li>
+      <li><b>排除常数段得到严格。</b>若存在 <span class="math">x′&lt;x″</span> 使函数值相等，则 <span class="math">f</span> 在 <span class="math">[x′,x″]</span> 上恒为常数，导数为零，与附加条件矛盾。
+        <div class="answer"><b>结论：</b><span class="math">f</span> 在 <span class="math">I</span> 上严格单调增加。</div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="callout warn"><b>别踩坑：</b>必要性一侧用到「差商恒非负 → 导数非负」，只需导数存在；但不能反过来要求 <span class="math">f′(x)&gt;0</span> 处处成立，例如 <span class="math">f(x)=x³</span> 在 <span class="math">x=0</span> 处导数为零，仍严格递增。</div>
+
+  <div class="memory">
+    <div class="memory-icon">∫</div>
+    <div><b>记忆锚点</b><p>「中值定理把两点之差，翻译成中间一点的导数」——这是全部判别法的发动机。</p></div>
+  </div>
+
+  <button class="secondary complete-btn" type="button" data-complete="s2">标记本节已学完</button>
+  <div class="section-done" data-done-for="s2"></div>
+</section>
+
+<section class="lesson-section" id="s3" data-toc="03 极值与驻点" data-short="极值">
+  <div class="section-head">
+    <div class="section-no">03</div>
+    <div>
+      <div class="section-kicker">CANDIDATES MATTER</div>
+      <h2>驻点不一定是极值点</h2>
+      <p>极值点的完整清单是「驻点 + 不可导点」，但清单上的点还要逐个判定。</p>
+    </div>
+  </div>
+
+  <div class="card theorem">
+    <span class="theorem-tag">Fermat 定理</span>
+    <h3>极值点的必要条件</h3>
+    <p>若 <span class="math">f</span> 在 <span class="math">x₀</span> 取得极值且在该点可导，则 <span class="math">f′(x₀)=0</span>。使 <span class="math">f′(x₀)=0</span> 的点称为驻点。</p>
+    <div class="formula">极值点 ⇒ 驻点 ∪ 不可导点（但反向不成立）</div>
+  </div>
+
+  <div class="card">
+    <h3>第一充分条件：看 f′ 的符号变化</h3>
+    <div class="graph-grid">
+      <div class="figure">
+        <svg viewBox="0 0 230 140" role="img" aria-label="导数由正变负，取得极大值">
+          <path d="M18 115H215M30 128V15" stroke="#b9c2ba"/>
+          <path d="M35 110Q110 15 200 110" fill="none" stroke="#e76f51" stroke-width="3"/>
+          <circle cx="112" cy="59" r="5" fill="#173b3f"/>
+          <text x="88" y="42" fill="#173b3f" font-size="14">＋ → −</text>
+          <text x="93" y="135" fill="#647477" font-size="12">极大值</text>
+        </svg>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 230 140" role="img" aria-label="导数由负变正，取得极小值">
+          <path d="M18 25H215M30 10V125" stroke="#b9c2ba"/>
+          <path d="M35 30Q110 125 200 30" fill="none" stroke="#167c75" stroke-width="3"/>
+          <circle cx="112" cy="82" r="5" fill="#173b3f"/>
+          <text x="88" y="48" fill="#173b3f" font-size="14">− → ＋</text>
+          <text x="93" y="135" fill="#647477" font-size="12">极小值</text>
+        </svg>
+      </div>
+      <div class="figure">
+        <svg viewBox="0 0 230 140" role="img" aria-label="导数两侧同号，不是极值点">
+          <path d="M18 115H215M30 128V15" stroke="#b9c2ba"/>
+          <path d="M45 110Q105 65 110 72T195 25" fill="none" stroke="#5179a5" stroke-width="3"/>
+          <circle cx="110" cy="72" r="5" fill="#173b3f"/>
+          <text x="88" y="42" fill="#173b3f" font-size="14">同号</text>
+          <text x="88" y="135" fill="#647477" font-size="12">无极值</text>
+        </svg>
+      </div>
+    </div>
+    <p class="small muted">更一般地，只要 <span class="math">f</span> 在 <span class="math">x₀</span> 连续、在去心邻域可导，且两侧 <span class="math">f′</span> 异号，<span class="math">x₀</span> 就是极值点——不要求该点可导。</p>
+  </div>
+
+  <div class="card">
+    <h3>第二充分条件：用 f″ 快速判定</h3>
+    <div class="grid-2">
+      <div class="mini-card"><h3>f″(x₀) &gt; 0</h3><p>曲线在切线上方，<span class="math">x₀</span> 为极小值点。</p></div>
+      <div class="mini-card"><h3>f″(x₀) &lt; 0</h3><p>曲线在切线下方，<span class="math">x₀</span> 为极大值点。</p></div>
+    </div>
+    <div class="formula">f(x) − f(x₀) = ½ f″(x₀)(x − x₀)² + o((x − x₀)²)</div>
+    <div class="callout danger"><b>反例：</b><span class="math">y=x³</span> 与 <span class="math">y=x⁴</span> 在 <span class="math">x=0</span> 都是驻点且 <span class="math">f″(0)=0</span>，但前者无极值、后者取极小值。此时第二充分条件失效，必须回到符号变化或更高阶导数。</div>
+  </div>
+
+  <div class="example-tools">
+    <button class="text-btn" type="button" data-rigor-compare
+            data-on-label="并排对照两种解答" data-off-label="退出对照">并排对照两种解答</button>
+    <button class="text-btn" type="button" data-expand="all" data-open-label="展开全部解析" data-close-label="收起全部解析">展开全部解析</button>
+  </div>
+
+  <details class="example">
+    <summary><span class="ex-tag">例 1</span>求 f(x)=2x³−9x²+12x−3 的单调区间</summary>
+    <div class="solution">
+      <p>先求导并因式分解，再列表判符号。</p>
+      <div class="formula">f′(x)=6x²−18x+12=6(x−1)(x−2)，驻点 x=1, 2</div>
+      <div class="table-wrap"><table><thead><tr><th>x</th><th>(−∞,1)</th><th>1</th><th>(1,2)</th><th>2</th><th>(2,+∞)</th></tr></thead><tbody><tr><td>f′(x)</td><td>＋</td><td>0</td><td>−</td><td>0</td><td>＋</td></tr><tr><td>f(x)</td><td>增</td><td>极大</td><td>减</td><td>极小</td><td>增</td></tr></tbody></table></div>
+      <div class="answer"><b>答：</b>增区间 (−∞,1)、(2,+∞)，减区间 (1,2)。</div>
+    </div>
+    <details class="rigorous">
+      <summary><span class="rigor-tag">考场标准解答</span>按此书写可拿满分</summary>
+      <div class="rigor-body">
+        <div class="rigor-head">解</div>
+        <div class="rigor-step"><div class="n">1</div><div><span class="math">f(x)=2x³−9x²+12x−3</span> 是多项式函数，定义域为 <span class="math">ℝ</span>，在 <span class="math">ℝ</span> 上连续且处处可导，满足单调性判别法（定理 6.1）的全部前提，故可由 <span class="math">f′</span> 的符号判定单调区间。<span class="rigor-basis">依据：多项式函数的连续性与可导性；定理 6.1 的条件</span></div></div>
+        <div class="rigor-step"><div class="n">2</div><div>求导并作因式分解：
+          <div class="equation">f′(x) = (2x³)′ − (9x²)′ + (12x)′ − (3)′ = 6x² − 18x + 12 = 6(x−1)(x−2)</div>
+          <span class="rigor-basis">依据：幂函数与常数求导法则；二次三项式因式分解</span></div></div>
+        <div class="rigor-step"><div class="n">3</div><div>令 <span class="math">f′(x)=0</span>，由 <span class="math">6(x−1)(x−2)=0</span> 得驻点 <span class="math">x₁=1</span>、<span class="math">x₂=2</span>。因 <span class="math">f′</span> 处处存在，无不可导点。两点把 <span class="math">ℝ</span> 划为 <span class="math">(−∞,1)</span>、<span class="math">(1,2)</span>、<span class="math">(2,+∞)</span> 三段。<span class="rigor-basis">依据：乘积为零的充要条件；多项式函数无可导性缺口</span></div></div>
+        <div class="rigor-step"><div class="n">4</div><div>在每段取测试点，代入第 2 步的因式分解式判号：
+          <div class="equation">f′(0)=6(−1)(−2)=12&gt;0；f′(3/2)=6(1/2)(−1/2)=−3/2&lt;0；f′(3)=6·2·1=12&gt;0</div>
+          因 <span class="math">f′</span> 连续且在每段内没有零点，符号在整段内保持不变。<span class="rigor-basis">依据：连续函数在不含零点的区间上不变号</span></div></div>
+        <div class="rigor-step"><div class="n">5</div><div>由定理 6.1，<span class="math">f′&gt;0</span> 的区间上 <span class="math">f</span> 严格单调增加，<span class="math">f′&lt;0</span> 的区间上严格单调减少；又 <span class="math">f′</span> 在任一子区间内都不恒为零，故「严格」二字成立。<span class="rigor-basis">依据：定理 6.1 及严格单调的附加条件</span></div></div>
+        <div class="rigor-conclude"><b>答：</b><span class="math">f</span> 的单调增加区间为 <span class="math">(−∞,1)</span> 与 <span class="math">(2,+∞)</span>，单调减少区间为 <span class="math">(1,2)</span>。</div>
+        <p class="rigor-note">单调区间通常写成开区间；按教材口径把驻点并入相邻增区间，写作 (−∞,1] 与 [2,+∞) 亦不改变单调性结论。</p>
+      </div>
+    </details>
+  </details>
+
+  <details class="example">
+    <summary><span class="ex-tag">例 2</span>证明：当 0 &lt; x &lt; π/2 时，tan x &gt; x</summary>
+    <div class="solution">
+      <p>构造辅助函数，把不等式变成单调性问题。</p>
+      <div class="formula">f(x)=tan x − x，f′(x)=sec²x − 1 = tan²x &gt; 0</div>
+      <p class="breakthrough">关键一步：导数严格为正，且 <span class="math">f(0)=0</span>。</p>
+      <div class="answer"><b>答：</b>故 <span class="math">f</span> 在 <span class="math">[0,π/2)</span> 严格增，<span class="math">f(x)&gt;f(0)=0</span>，即 <span class="math">tan x&gt;x</span>。</div>
+    </div>
+    <details class="rigorous">
+      <summary><span class="rigor-tag">考场标准解答</span>按此书写可拿满分</summary>
+      <div class="rigor-body">
+        <div class="rigor-head">证明</div>
+        <div class="rigor-step"><div class="n">1</div><div>构造辅助函数 <span class="math">f(x)=tan x − x</span>。因 <span class="math">tan x</span> 在 <span class="math">(−π/2,π/2)</span> 内可导，故对任意取定的 <span class="math">x∈(0,π/2)</span>，<span class="math">f</span> 在闭区间 <span class="math">[0,x]</span> 上连续、在开区间 <span class="math">(0,x)</span> 内可导。<span class="rigor-basis">依据：正切函数的定义域与可导区间</span></div></div>
+        <div class="rigor-step"><div class="n">2</div><div>求导并用三角恒等式化简：
+          <div class="equation">f′(x) = (tan x)′ − (x)′ = sec²x − 1 = tan²x</div>
+          <span class="rigor-basis">依据：正切函数求导公式；恒等式 sec²x − 1 = tan²x</span></div></div>
+        <div class="rigor-step"><div class="n">3</div><div>当 <span class="math">0&lt;t&lt;π/2</span> 时 <span class="math">tan t&gt;0</span>，故 <span class="math">f′(t)=tan²t&gt;0</span> 在 <span class="math">(0,π/2)</span> 上恒成立。<span class="rigor-basis">依据：正切函数在第一象限取正值；平方的非负性</span></div></div>
+        <div class="rigor-step"><div class="n">4</div><div>在 <span class="math">[0,x]</span> 上对 <span class="math">f</span> 使用拉格朗日中值定理：存在 <span class="math">ξ∈(0,x)</span>，使
+          <div class="equation">f(x) − f(0) = f′(ξ)(x − 0) = tan²ξ · x</div>
+          其中 <span class="math">x&gt;0</span>、<span class="math">tan²ξ&gt;0</span>（由 <span class="math">0&lt;ξ&lt;x&lt;π/2</span> 及第 3 步），故 <span class="math">f(x)−f(0)&gt;0</span>。<span class="rigor-basis">依据：拉格朗日中值定理及第 1 步验证的条件；第 3 步的符号结论</span></div></div>
+        <div class="rigor-step"><div class="n">5</div><div>又 <span class="math">f(0)=tan 0 − 0 = 0</span>，于是 <span class="math">f(x)&gt;0</span>，即 <span class="math">tan x − x &gt; 0</span>。<span class="rigor-basis">依据：tan 0 = 0 与上一步不等式</span></div></div>
+        <div class="rigor-conclude"><b>结论：</b>对任意 <span class="math">x∈(0,π/2)</span> 都有 <span class="math">tan x &gt; x</span>，证毕。</div>
+        <p class="rigor-note">把中值定理用在闭区间 [0,x] 上，而不是含糊地写在半开区间 [0,π/2) 上，是这一步不丢分的关键。</p>
+      </div>
+    </details>
+  </details>
+
+  <details class="example">
+    <summary><span class="ex-tag">例 3</span>f(x)=sin x + cos x 的极值（用第二充分条件）</summary>
+    <div class="solution">
+      <div class="formula">f′(x)=cos x − sin x = 0 ⇒ x₁=π/4, x₂=5π/4</div>
+      <div class="formula">f″(x)=−(cos x + sin x)</div>
+      <p><span class="math">f″(π/4)=−√2&lt;0</span> 取极大值 <span class="math">√2</span>；<span class="math">f″(5π/4)=√2&gt;0</span> 取极小值 <span class="math">−√2</span>。</p>
+      <div class="answer"><b>答：</b>极大值 <span class="math">√2</span>，极小值 <span class="math">−√2</span>。</div>
+    </div>
+    <details class="rigorous">
+      <summary><span class="rigor-tag">考场标准解答</span>按此书写可拿满分</summary>
+      <div class="rigor-body">
+        <div class="rigor-head">解</div>
+        <div class="rigor-step"><div class="n">1</div><div><span class="math">f(x)=sin x + cos x</span> 在 <span class="math">ℝ</span> 上二阶可导，定义域为全体实数，无端点、无不可导点，极值第二充分条件可用。<span class="rigor-basis">依据：正弦、余弦函数任意阶可导；第二充分条件的前提</span></div></div>
+        <div class="rigor-step"><div class="n">2</div><div>求一阶导并解驻点方程：
+          <div class="equation">f′(x) = cos x − sin x = √2 cos(x + π/4)</div>
+          令 <span class="math">f′(x)=0</span> 得 <span class="math">cos(x+π/4)=0</span>，故 <span class="math">x+π/4 = π/2 + kπ</span>，即 <span class="math">x = π/4 + kπ (k∈ℤ)</span>。<span class="rigor-basis">依据：辅助角公式；余弦的零点为 π/2 + kπ</span></div></div>
+        <div class="rigor-step"><div class="n">3</div><div>求二阶导：<div class="equation">f″(x) = −sin x − cos x = −f(x)</div><span class="rigor-basis">依据：正弦、余弦求导公式</span></div></div>
+        <div class="rigor-step"><div class="n">4</div><div>对驻点按 <span class="math">k</span> 的奇偶分类（两类穷尽全部驻点）：
+          <div class="equation">x = π/4 + 2kπ：f(x) = √2，f″(x) = −√2 &lt; 0 ⇒ 极大值 √2</div>
+          <div class="equation">x = 5π/4 + 2kπ：f(x) = −√2，f″(x) = √2 &gt; 0 ⇒ 极小值 −√2</div>
+          <span class="rigor-basis">依据：极值第二充分条件；sin(π/4) = cos(π/4) = √2/2</span></div></div>
+        <div class="rigor-conclude"><b>答：</b>极大值为 <span class="math">√2</span>，在 <span class="math">x=π/4+2kπ (k∈ℤ)</span> 处取得；极小值为 <span class="math">−√2</span>，在 <span class="math">x=5π/4+2kπ (k∈ℤ)</span> 处取得。若题目限定 <span class="math">[0,2π]</span>，则分别只剩 <span class="math">x=π/4</span> 与 <span class="math">x=5π/4</span>。</div>
+        <p class="rigor-note">易读版只列一个周期内的两个驻点；考试若未限定区间，必须写出全体解 k∈ℤ，否则会因漏解扣分。</p>
+      </div>
+    </details>
+  </details>
+
+  <div class="card" data-cw-quiz>
+    <div class="quiz-item" data-answer="c">
+      <div class="quiz-q">2. 关于「驻点」，下面哪一句是对的？</div>
+      <div class="quiz-options">
+        <button class="quiz-option" type="button" data-v="a">驻点一定是极值点</button>
+        <button class="quiz-option" type="button" data-v="b">极值点一定可导，所以一定是驻点</button>
+        <button class="quiz-option" type="button" data-v="c">驻点还要看两侧导数是否变号；不可导点也可能是极值点</button>
+      </div>
+      <div class="quiz-feedback" data-ok="正确。y=x³ 在 0 处是驻点却无极值；y=|x| 在 0 处不可导却是极小值点。" data-no="回到第一充分条件：判定依据是 f′ 的符号变化，而不是 f′ 是否为零。"></div>
+    </div>
+    <div class="quiz-score"><span>本题得分 <strong data-cw-score>0 / 1</strong></span><button class="text-btn" type="button" data-cw-quiz-reset>重做</button></div>
+  </div>
+
+  <button class="secondary complete-btn" type="button" data-complete="s3">标记本节已学完</button>
+  <div class="section-done" data-done-for="s3"></div>
+</section>
+
+<section class="lesson-section" id="s4" data-toc="04 凹凸与拐点" data-short="凹凸">
+  <div class="section-head">
+    <div class="section-no">04</div>
+    <div>
+      <div class="section-kicker">BEND, NOT RISE</div>
+      <h2>二阶导数描述弯曲，不描述升降</h2>
+      <p>凹凸是「弦与曲线的位置关系」，拐点是凹凸弧段的分界点。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag orange">动态实验</span>
+    <h3>换一个函数，看 f″ 与曲线形状</h3>
+    <div class="chips">
+      <button class="chip active" type="button" data-plot="plot2" data-preset='{"fn":"exp(-x^2)","domain":[-2.5,2.5],"ylim":1.3,"series":[{"fn":"(4*x^2-2)*exp(-x^2)","color":"#5179a5","label":"f″"}],"marks":[{"x":-0.707,"label":"拐点"},{"x":0.707,"label":"拐点"}],"legend":[{"color":"#167c75","label":"f(x)"},{"color":"#5179a5","label":"f″(x)"}],"note":"f″ 变号处即拐点"}'>高斯曲线</button>
+      <button class="chip" type="button" data-plot="plot2" data-preset='{"fn":"sin(x)+cos(x)","domain":[0,6.283],"ylim":2,"series":[{"fn":"-sin(x)-cos(x)","color":"#5179a5","label":"f″"}],"legend":[{"color":"#167c75","label":"f(x)"},{"color":"#5179a5","label":"f″(x)"}],"note":"f″=0 且变号的点为拐点"}'>三角曲线</button>
+      <button class="chip" type="button" data-plot="plot2" data-preset='{"fn":"x^4","domain":[-1.6,1.6],"ylim":6,"series":[{"fn":"12*x^2","color":"#5179a5","label":"f″"}],"legend":[{"color":"#167c75","label":"f(x)=x⁴"},{"color":"#5179a5","label":"f″(x)=12x²"}],"note":"f″ 在 0 处为零但不变号，故不是拐点"}'>四次曲线</button>
+    </div>
+  </div>
+
+  <div class="card lab">
+    <div class="plot-box" id="plot2" data-plot='{"fn":"exp(-x^2)","domain":[-2.5,2.5],"ylim":1.3,"probe":1,"label":"f","series":[{"fn":"(4*x^2-2)*exp(-x^2)","color":"#5179a5","label":"f″"}],"legend":[{"color":"#167c75","label":"f(x)"},{"color":"#5179a5","label":"f″(x)"}],"note":"f″ 变号处即拐点"}'></div>
+  </div>
+
+  <div class="card theorem">
+    <span class="theorem-tag">判别法</span>
+    <h3>凹凸性与拐点</h3>
+    <div class="formula">f′ 在 I 上单调增 ⇔ f 在 I 上是凸的（曲线凹）</div>
+    <div class="formula">f″(x) &gt; 0 ⇒ f 严格凸；f″(x) &lt; 0 ⇒ f 严格凹</div>
+    <p>等价的几何刻画：<span class="math">f</span> 凸 ⇔ 曲线位于其任一点切线的上方，即 <span class="math">f(x)≥f(x₀)+f′(x₀)(x−x₀)</span>。</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="mini-card"><h3>方法 1 · 看变号</h3><p><span class="math">f″(x₀)=0</span> 且两侧 <span class="math">f″</span> 变号 ⇒ 拐点；不变号 ⇒ 不是拐点。</p></div>
+    <div class="mini-card"><h3>方法 2 · 看三阶导</h3><p>若 <span class="math">f″(x₀)=0</span> 且 <span class="math">f‴(x₀)≠0</span>，则 <span class="math">(x₀,f(x₀))</span> 是拐点。</p></div>
+  </div>
+
+  <div class="callout warn"><b>别踩坑：</b><span class="math">f″(x₀)=0</span> 只是必要条件。<span class="math">y=x⁴</span> 在 0 处 <span class="math">f″=0</span> 却不是拐点；反过来，<span class="math">f″</span> 不存在的连续点也可能是拐点（如 <span class="math">y=∛x</span>）。</div>
+
+  <div class="card" data-cw-quiz>
+    <div class="quiz-item" data-answer="a">
+      <div class="quiz-q">3. 已知 <span class="math">f″(x₀)=0</span>，下面哪个判断正确？</div>
+      <div class="quiz-options">
+        <button class="quiz-option" type="button" data-v="a">还要看 f″ 在 x₀ 两侧是否变号</button>
+        <button class="quiz-option" type="button" data-v="b">可以直接断定 x₀ 是拐点</button>
+        <button class="quiz-option" type="button" data-v="c">可以直接断定 x₀ 是极值点</button>
+      </div>
+      <div class="quiz-feedback" data-ok="正确。y=x⁴ 就是 f″(0)=0 但非拐点的反例。" data-no="拐点定义看的是凹凸性是否改变，也就是 f″ 是否变号，不是 f″ 是否为零。"></div>
+    </div>
+    <div class="quiz-score"><span>本题得分 <strong data-cw-score>0 / 1</strong></span><button class="text-btn" type="button" data-cw-quiz-reset>重做</button></div>
+  </div>
+
+  <button class="secondary complete-btn" type="button" data-complete="s4">标记本节已学完</button>
+  <div class="section-done" data-done-for="s4"></div>
+</section>
+
+<section class="lesson-section" id="s5" data-toc="05 最值与实际应用" data-short="最值">
+  <div class="section-head">
+    <div class="section-no">05</div>
+    <div>
+      <div class="section-kicker">PUT IT TO WORK</div>
+      <h2>最值：把候选点列全，再比大小</h2>
+      <p>极值是局部概念，最值是整体概念；端点永远不能漏。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>闭区间上连续函数求最值的标准流程</h3>
+    <ol class="steps">
+      <li><b>找候选点</b>求出 <span class="math">(a,b)</span> 内所有驻点与不可导点 <span class="math">x₁,…,xₙ</span>。</li>
+      <li><b>算函数值</b>把端点 <span class="math">f(a),f(b)</span> 与全部候选点的函数值一起算出。</li>
+      <li><b>比较大小</b>最大者即最大值，最小者即最小值。</li>
+    </ol>
+    <div class="formula">max f = max{ f(a), f(b), f(x₁), …, f(xₙ) }，min f 同理</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="mini-card"><h3>单调函数</h3><p>若 <span class="math">f</span> 在 <span class="math">[a,b]</span> 上单调，最值必在区间端点取得。</p></div>
+    <div class="mini-card"><h3>唯一驻点</h3><p>区间内连续、只有唯一驻点 <span class="math">x₀</span> 时：<span class="math">f″(x₀)&lt;0</span> ⇒ 最大值；<span class="math">f″(x₀)&gt;0</span> ⇒ 最小值。</p></div>
+  </div>
+
+  <div class="example-tools">
+    <button class="text-btn" type="button" data-rigor-compare
+            data-on-label="并排对照两种解答" data-off-label="退出对照">并排对照两种解答</button>
+    <button class="text-btn" type="button" data-expand="all" data-open-label="展开全部解析" data-close-label="收起全部解析">展开全部解析</button>
+  </div>
+
+  <details class="example">
+    <summary><span class="ex-tag">例 4</span>求 f(x)=x³−3x+3 在 [−3, 3/2] 上的最大最小值</summary>
+    <div class="solution">
+      <div class="formula">f′(x)=3x²−3=0 ⇒ x₁=−1, x₂=1</div>
+      <p>计算四个点的函数值：<span class="math">f(−1)=5</span>，<span class="math">f(1)=1</span>，<span class="math">f(−3)=−15</span>，<span class="math">f(3/2)=15/8</span>。</p>
+      <p class="breakthrough">关键一步：端点 <span class="math">−3</span> 给出了最小值，不能只比较驻点。</p>
+      <div class="answer"><b>答：</b>最大值 5（在 <span class="math">x=−1</span>），最小值 −15（在 <span class="math">x=−3</span>）。</div>
+    </div>
+    <details class="rigorous">
+      <summary><span class="rigor-tag">考场标准解答</span>按此书写可拿满分</summary>
+      <div class="rigor-body">
+        <div class="rigor-head">解</div>
+        <div class="rigor-step"><div class="n">1</div><div><span class="math">f(x)=x³−3x+3</span> 是多项式，在闭区间 <span class="math">[−3,3/2]</span> 上连续，由闭区间上连续函数的最值定理，最大值与最小值都存在；且最值只能在驻点、不可导点或区间端点取得。<span class="rigor-basis">依据：Weierstrass 最值定理；极值点的必要条件（Fermat 定理）</span></div></div>
+        <div class="rigor-step"><div class="n">2</div><div>求导并解出区间内部的驻点：
+          <div class="equation">f′(x) = 3x² − 3 = 3(x−1)(x+1) = 0 ⇒ x₁ = −1, x₂ = 1</div>
+          二者均属于 <span class="math">(−3,3/2)</span>；因多项式处处可导，不存在不可导点。<span class="rigor-basis">依据：幂函数求导法则；乘积为零的充要条件</span></div></div>
+        <div class="rigor-step"><div class="n">3</div><div>候选点集合为 <span class="math">{−3, 3/2, −1, 1}</span>（两个端点 + 两个驻点），逐一代入计算：
+          <div class="equation">f(−3) = (−3)³ − 3(−3) + 3 = −27 + 9 + 3 = −15</div>
+          <div class="equation">f(3/2) = (3/2)³ − 3(3/2) + 3 = 27/8 − 9/2 + 3 = 27/8 − 36/8 + 24/8 = 15/8</div>
+          <div class="equation">f(−1) = (−1)³ − 3(−1) + 3 = −1 + 3 + 3 = 5</div>
+          <div class="equation">f(1) = 1³ − 3·1 + 3 = 1 − 3 + 3 = 1</div>
+          <span class="rigor-basis">依据：第 1 步的候选点定理；代入计算与通分</span></div></div>
+        <div class="rigor-step"><div class="n">4</div><div>比较四个函数值：<span class="math">−15 &lt; 1 &lt; 15/8 &lt; 5</span>（其中 <span class="math">15/8 = 1.875</span>）。<span class="rigor-basis">依据：实数大小比较</span></div></div>
+        <div class="rigor-conclude"><b>答：</b>最大值为 <span class="math">5</span>，在 <span class="math">x=−1</span> 处取得；最小值为 <span class="math">−15</span>，在端点 <span class="math">x=−3</span> 处取得。</div>
+        <p class="rigor-note">最小值出自端点，正是本题的考点：候选清单必须含两个端点，只比较驻点会漏掉答案。</p>
+      </div>
+    </details>
+  </details>
+
+  <div class="card">
+    <span class="tag orange">课堂补充 · PPT 外内容</span>
+    <h3>光的折射定律：一个最值问题的漂亮副产品</h3>
+    <p>光从介质 A 中的 <span class="math">A₁</span> 到介质 B 中的 <span class="math">A₂</span>，速度分别为 <span class="math">c₁,c₂</span>。设水平偏移为 <span class="math">x</span>，总用时</p>
+    <div class="formula">T(x) = √(h₁²+x²)/c₁ + √(h₂²+(l−x)²)/c₂</div>
+    <p>由 <span class="math">T′(0)&lt;0</span>、<span class="math">T′(l)&gt;0</span> 且 <span class="math">T″(x)&gt;0</span>，<span class="math">T′</span> 有唯一零点 <span class="math">x₀</span>，且 <span class="math">T(x₀)</span> 为最小值。令 <span class="math">T′(x₀)=0</span> 得</p>
+    <div class="formula">sin α₁ / c₁ = sin α₂ / c₂　⇔　sin α₁ / sin α₂ = c₁ / c₂</div>
+    <div class="callout tip"><b>读结论：</b>「用时最少」这一最值条件，直接给出了折射定律。这也是费马原理的雏形。</div>
+  </div>
+
+  <div class="counterexample">
+    <h4>反例：把极值当成最值</h4>
+    <p class="small muted"><span class="math">x=0</span> 既是 <span class="math">y=|x|</span> 的极小值点，也是它在 <span class="math">ℝ</span> 上的最小值点；但换成 <span class="math">f(x)=x³−3x</span>，<span class="math">x=1</span> 处是极小值点，却不是整个实数集上的最小值点。局部结论不能自动升级为整体结论。</p>
+  </div>
+
+  <button class="secondary complete-btn" type="button" data-complete="s5">标记本节已学完</button>
+  <div class="section-done" data-done-for="s5"></div>
+</section>
+
+<section class="lesson-section" id="s6" data-toc="06 全课小结" data-short="小结">
+  <div class="section-head">
+    <div class="section-no">06</div>
+    <div>
+      <div class="section-kicker">WRAP UP</div>
+      <h2>把整条判别链串起来</h2>
+      <p>三道题检验是否真的分清了「升降 / 极值 / 弯曲」三件事。</p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-item"><div class="big">f′</div><b>一阶导数</b><p>符号定升降；变号处可能是极值点；中值定理是证明工具。</p></div>
+    <div class="summary-item"><div class="big">f″</div><b>二阶导数</b><p>符号定凹凸；变号处才是拐点；不为零时给出第二充分条件。</p></div>
+    <div class="summary-item"><div class="big">∂I</div><b>端点与不可导点</b><p>求最值必须列入候选清单；极值点也未必可导。</p></div>
+    <div class="summary-item"><div class="big">max</div><b>整体比较</b><p>极值局部、最值整体；唯一驻点加二阶导符号可直接定最值。</p></div>
+  </div>
+
+  
+
+  <div class="card">
+    <h3>结课清单</h3>
+    <div class="checklist" data-checklist>
+      <label><input type="checkbox">我能由导数符号表写出单调区间与严格增的附加条件</label>
+      <label><input type="checkbox">我能列出「驻点 + 不可导点」并用第一/第二充分条件判定极值</label>
+      <label><input type="checkbox">我能区分 f″=0、拐点与极值点这三件事</label>
+      <label><input type="checkbox">我知道求闭区间最值时必须比较端点值</label>
+    </div>
+    <p class="small muted" data-check-count>完成 0 / 4 项</p>
+  </div>
+
+  <div class="footnote">本页依据课程课件 2.6 函数的性态研究（一）（二）整理；标注「课堂补充」「PPT 外内容」的段落为便于理解而增补，不属于原课件结论。例题的「考场标准解答」按通用评分标准补写，可直接作为答题书写范本。</div>
+
+  <button class="secondary complete-btn" type="button" data-complete="s6">标记本节已学完</button>
+  <div class="section-done" data-done-for="s6"></div>
+</section>
+
+<section class="lesson-section" id="s7" data-toc="07 自测：三题验收" data-short="自测">
+  <div class="section-head">
+    <div class="section-no">07</div>
+    <div>
+      <div class="section-kicker">CHECK YOURSELF</div>
+      <h2>三道题检验是否真的分清了</h2>
+      <p>升降 / 极值 / 弯曲三件事，各考一题；答不上来就回到对应章节。</p>
+    </div>
+  </div>
+
+  <div class="card" data-cw-quiz>
+    <h3>即时练习</h3>
+    <div class="quiz-item" data-answer="b">
+      <div class="quiz-q">4. 若 <span class="math">f″(x)&gt;0</span> 在区间 <span class="math">I</span> 上恒成立，下列结论正确的是？</div>
+      <div class="quiz-options">
+        <button class="quiz-option" type="button" data-v="a">f 在 I 上单调递增</button>
+        <button class="quiz-option" type="button" data-v="b">f 在 I 上严格凸，曲线位于切线上方</button>
+        <button class="quiz-option" type="button" data-v="c">f 在 I 上必有极小值</button>
+      </div>
+      <div class="quiz-feedback" data-ok="正确。f″&gt;0 描述的是弯曲方向，与升降无直接关系。" data-no="f″&gt;0 只保证 f′ 递增，不能推出 f 递增，也不能保证驻点存在。"></div>
+    </div>
+    <div class="quiz-item" data-answer="c">
+      <div class="quiz-q">5. 求闭区间最值时，下面哪一类点最容易被漏掉？</div>
+      <div class="quiz-options">
+        <button class="quiz-option" type="button" data-v="a">使 f′=0 的驻点</button>
+        <button class="quiz-option" type="button" data-v="b">使 f″=0 的点</button>
+        <button class="quiz-option" type="button" data-v="c">区间端点与不可导点</button>
+      </div>
+      <div class="quiz-feedback" data-ok="正确。例 4 中最小值恰在端点 x=−3 取得。" data-no="候选清单 = 驻点 + 不可导点 + 两个端点，缺一不可。"></div>
+    </div>
+    <div class="quiz-score">
+      <span>得分 <strong data-cw-score>0 / 2</strong> <span class="small" data-cw-quiz-note></span></span>
+      <button class="text-btn" type="button" data-cw-quiz-reset>重做</button>
+    </div>
+  </div>
+
+  <button class="secondary complete-btn" type="button" data-complete="s7">标记本节已学完</button>
+  <div class="section-done" data-done-for="s7"></div>
+</section>

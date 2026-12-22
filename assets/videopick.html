@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频取帧工作台</title>
+<style>
+:root{--paper:#f7f4ed;--card:#fffdf8;--ink:#173b3f;--muted:#647477;--line:#dedfd5;--teal:#167c75;--teal-soft:#e4f1eb;--coral:#e76f51;--coral-soft:#fbe9df;--gold:#d6a43c;--navy:#173b3f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.7}
+header{position:sticky;top:0;z-index:30;background:rgba(247,244,237,.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:800}
+.stats{color:var(--muted);font-size:13px}
+.stats b{color:var(--teal);font-family:Georgia,serif}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 13px;transition:.15s}
+button:hover{border-color:var(--teal)}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+button.ghost{background:transparent}
+/* ---------- 播放器 ---------- */
+.stage{position:sticky;top:53px;z-index:25;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 20px 10px}
+.stage-in{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.vwrap{position:relative;background:#101b1d;border-radius:12px;overflow:hidden;flex:0 0 auto;line-height:0}
+video{display:block;width:100%;height:auto;background:#101b1d}
+.w370{width:min(430px,calc(100vw - 60px))}
+.w560{width:min(1000px,calc(100vw - 60px))}
+.novid{padding:26px;color:#cfe0da;font-size:13px;line-height:1.9;background:#101b1d;border-radius:12px;max-width:520px}
+.ctrl{flex:1 1 320px;min-width:280px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tnow{font-family:ui-monospace,monospace;font-size:20px;font-weight:700;letter-spacing:.02em}
+.tnow small{font-size:11px;color:var(--muted);font-weight:400;font-family:inherit;margin-left:6px}
+.row button{font-size:13px;padding:5px 10px}
+.cap{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:800;padding:9px 18px!important;font-size:15px!important;box-shadow:0 6px 16px rgba(231,111,81,.28)}
+.cap:hover{filter:brightness(1.05)}
+.hintline{font-size:12px;color:var(--muted);line-height:1.7}
+kbd{font-family:ui-monospace,monospace;font-size:11px;background:#eceadf;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+.selwrap{flex:1 1 100%;min-width:0;margin-top:2px}
+.sellow{font-size:12px;color:var(--muted);margin-bottom:4px}
+.sellow b{color:var(--teal);font-family:Georgia,serif}
+.selstrip{display:flex;flex-wrap:wrap;gap:5px;max-height:86px;overflow-y:auto}
+.selchip{font:inherit;font-size:11px;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid #bfd8d1;color:#22564f;cursor:pointer;font-family:ui-monospace,monospace}
+.selchip b{font-family:Georgia,serif;color:var(--teal);margin-right:5px}
+.selchip:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.selchip:hover b{color:#fff}
+/* ---------- 过滤 ---------- */
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 20px;background:var(--teal-soft);border-bottom:1px solid var(--line);font-size:13px;color:#22564f}
+.chip{border:1px solid #bfd8d1;background:#fff;border-radius:99px;padding:3px 12px;font-size:12px;cursor:pointer;color:#22564f}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.filters .grow{flex:1}
+/* ---------- 帧清单 ---------- */
+#grid{padding:16px 20px 100px;display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;grid-auto-rows:max-content}
+.it{position:relative;background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden;cursor:pointer;transition:.14s}
+.it:hover{border-color:#9fc3bb}
+.it.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft),0 4px 14px rgba(22,124,117,.12)}
+.it.cur{outline:2px solid var(--coral);outline-offset:1px}
+.it .thumb{width:100%;aspect-ratio:4/3;object-fit:contain;background:#151f21;display:block}
+.it .bar{display:flex;align-items:center;gap:6px;padding:5px 8px 6px;font-size:12px;color:var(--muted)}
+.it .bar b{font-family:ui-monospace,monospace;color:var(--ink);font-size:13px}
+.it .bar .man{color:var(--gold);font-weight:700}
+.it .bar .seq{margin-left:auto;background:var(--teal);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;font-family:Georgia,serif}
+.it .chk{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:6px;border:2px solid rgba(255,255,255,.92);background:rgba(0,0,0,.42);display:grid;place-items:center;color:transparent;font-size:13px;line-height:1}
+.it.on .chk{background:var(--teal);color:#fff;border-color:var(--teal)}
+.it .act{position:absolute;right:6px;top:6px;display:flex;gap:4px;opacity:0;transition:.14s}
+.it:hover .act{opacity:1}
+.it .act button{width:24px;height:24px;padding:0;border-radius:6px;background:rgba(0,0,0,.55);border:0;color:#fff;font-size:12px;line-height:1;display:grid;place-items:center}
+.it .act button:hover{background:var(--teal)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+#lb{position:fixed;inset:0;z-index:99;display:none;background:rgba(12,28,30,.95);align-items:center;justify-content:center;padding:20px}
+#lb.open{display:flex}
+#lb img{max-width:96vw;max-height:84vh;background:#fff;border-radius:8px;image-rendering:auto}
+#lb .cap2{position:absolute;bottom:16px;color:#cfe0da;font-size:13px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:9px 18px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:120}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">取帧工作台</h1>
+  <span class="stats">已选 <b id="snum">0</b></span>
+  <span class="spacer"></span>
+  <button class="ghost" id="btn-clear">清空勾选</button>
+  <button class="primary" id="btn-save">保存 slide-selection.json</button>
+</header>
+
+<div class="stage">
+  <div class="stage-in">
+    <div class="vwrap w370" id="vwrap"></div>
+    <div class="ctrl">
+      <div class="row"><span class="tnow" id="tnow">0:00.0<small id="tframe"></small></span></div>
+      <div class="row">
+        <button data-step="-1">−1 秒</button>
+        <button data-step="-0.04">−1 帧</button>
+        <button data-step="0.04">+1 帧</button>
+        <button data-step="1">+1 秒</button>
+        <button data-step="10">+10 秒</button>
+        <button id="btn-zoom" class="ghost">放大画面</button>
+      </div>
+      <div class="row"><button class="cap" id="btn-cap">取此帧（Y）</button><span class="hintline" id="caphint">拖到有内容的那一帧，按一下</span></div>
+      <div class="hintline"><kbd>←</kbd><kbd>→</kbd> 逐帧 · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 逐秒 · <kbd>Y</kbd> 取帧 · <kbd>空格</kbd> 播放/暂停</div>
+      <div class="selwrap">
+        <div class="sellow">已选 <b id="snum2">0</b> 页 · 按课堂时间排 · 点一下跳到该页</div>
+        <div class="selstrip" id="selstrip"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <span>显示</span>
+  <button class="chip on" data-f="all">全部</button>
+  <button class="chip" data-f="sel">已选</button>
+  <button class="chip" data-f="man">手动取帧</button>
+  <span class="grow"></span>
+  <span id="orderhint">勾选顺序 = 课堂时间顺序，导出时自动重排</span>
+</div>
+
+<div id="grid"></div>
+<div id="lb"><img alt=""><div class="cap2">点击空白处或按 Esc 关闭</div></div>
+<div id="toast"></div>
+
+<script>
+const D = {title: '', video: null, fps: 25, dur: 0, items: []};
+let items = [];
+let FPS = 25;
+let HASVIDEO = false;
+let vid = null;
+let filter = 'all', cur = -1, zoomed = false;
+
+const $ = s => document.querySelector(s);
+function fmt(t){ const m = Math.floor(t/60), s = t-m*60; return m + ':' + (s<10?'0':'') + s.toFixed(1); }
+function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('on'), 1600); }
+
+/* ---------- 渲染 ---------- */
+function pass(it){
+  if (filter === 'sel') return it.on;
+  if (filter === 'man') return it.manual;
+  return true;
+}
+function render(){
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === filter));
+  const list = items.filter(pass);
+  const grid = $('#grid');
+  if (!list.length){
+    const empty = items.length
+      ? '这个筛选下没有帧。'
+      : (HASVIDEO ? '还没有取帧：在视频里拖到有内容的那一帧，按 <kbd>Y</kbd>。'
+                  : '这节目录里既没有视频也没有已选帧：把视频放回课节目录后刷新本页。');
+    grid.innerHTML = '<div class="empty">' + empty + '</div>';
+    return;
+  }
+  grid.innerHTML = list.map(it => {
+    const i = items.indexOf(it);
+    const t = fmt(it.t);
+    const badge = it.manual ? '<span class="man">手动</span>' : '';
+    const seq = it.seq ? '<span class="seq">' + it.seq + '</span>' : '';
+    return '<div class="it ' + (it.on?'on':'') + ' ' + (i===cur?'cur':'') + '" data-i="' + i + '">'
+      + '<img class="thumb" src="' + it.s + '" loading="lazy" alt="' + t + '">'
+      + '<span class="chk">✓</span>'
+      + '<span class="act"><button data-go="1" title="视频跳到这一帧">▶</button><button data-zoom="1" title="看大图">⤢</button></span>'
+      + '<span class="bar"><b>' + t + '</b>' + badge + seq + '</span>'
+      + '</div>';
+  }).join('');
+  renumber();
+  stats();
+  renderSel();
+}
+function renumber(){
+  const picked = items.filter(x => x.on).sort((a,b)=>a.t-b.t);
+  items.forEach(x => x.seq = 0);
+  picked.forEach((x, k) => x.seq = k+1);
+  document.querySelectorAll('.it').forEach(el => {
+    const it = items[+el.dataset.i];
+    const seq = el.querySelector('.seq');
+    if (it.seq){
+      if (seq) seq.textContent = it.seq;
+      else el.querySelector('.bar').insertAdjacentHTML('beforeend', '<span class="seq">' + it.seq + '</span>');
+    } else if (seq) seq.remove();
+  });
+}
+function stats(){
+  $('#snum').textContent = items.filter(x=>x.on).length;
+}
+function renderSel(){
+  const picked = items.map((it, i) => ({it, i})).filter(x => x.it.on).sort((a,b)=>a.it.t-b.it.t);
+  $('#snum2').textContent = picked.length;
+  $('#selstrip').innerHTML = picked.length
+    ? picked.map((x,k)=>'<button class="selchip" data-selp="'+x.i+'" title="跳到 '+fmt(x.it.t)+'"><b>'+(k+1)+'</b>'+fmt(x.it.t)+'</button>').join('')
+    : '<span class="hintline">还没勾任何页</span>';
+}
+$('#selstrip').addEventListener('click', e => {
+  const b = e.target.closest('[data-selp]'); if (!b) return;
+  const i = +b.dataset.selp; cur = i;
+  document.querySelectorAll('.it.cur').forEach(x=>x.classList.remove('cur'));
+  const el = document.querySelector('.it[data-i="' + i + '"]');
+  if (el){ el.classList.add('cur'); el.scrollIntoView({block:'center', behavior:'smooth'}); }
+  seek(items[i].ct !== undefined ? items[i].ct : items[i].t);
+});
+
+/* ---------- 交互 ---------- */
+$('#grid').addEventListener('click', e => {
+  const card = e.target.closest('.it'); if (!card) return;
+  const it = items[+card.dataset.i];
+  if (e.target.dataset.zoom){ openLB(it); return; }
+  if (e.target.dataset.go){ seek(it.ct !== undefined ? it.ct : it.t); cur = +card.dataset.i; return; }
+  it.on = !it.on;
+  card.classList.toggle('on', it.on);
+  renumber(); stats(); renderSel();
+});
+$('#lb').addEventListener('click', () => $('#lb').classList.remove('open'));
+function openLB(it){ const lb = $('#lb'); lb.querySelector('img').src = it.full || it.s; lb.querySelector('.cap2').textContent = fmt(it.t) + ' · 点击空白处或按 Esc 关闭'; lb.classList.add('open'); }
+
+function seek(t){
+  if (!vid) { toast('这节课没有视频文件'); return; }
+  vid.pause();
+  vid.currentTime = Math.max(0, t);
+  document.querySelectorAll('.it.cur').forEach(x=>x.classList.remove('cur'));
+  const el = document.querySelector('.it[data-i="' + cur + '"]'); if (el) el.classList.add('cur');
+  $('#vwrap').scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+function step(d){
+  if (!vid) return;
+  vid.pause();
+  vid.currentTime = Math.min(D.dur || 1e9, Math.max(0, vid.currentTime + d));
+  tick();
+}
+function tick(){
+  if (!vid) return;
+  $('#tnow').firstChild.nodeValue = fmt(vid.currentTime);
+  $('#tframe').textContent = ' 第 ' + Math.round(vid.currentTime*FPS) + ' 帧';
+}
+document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => step(parseFloat(b.dataset.step))));
+$('#btn-zoom').addEventListener('click', () => {
+  zoomed = !zoomed;
+  const w = $('#vwrap');
+  w.classList.toggle('w370', !zoomed); w.classList.toggle('w560', zoomed);
+  $('#btn-zoom').textContent = zoomed ? '原尺寸' : '放大画面';
+});
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); filter = c.dataset.f; render();
+}));
+$('#btn-clear').addEventListener('click', () => { items.forEach(x=>x.on=false); render(); });
+
+async function capture(){
+  if (!HASVIDEO) return toast('没有视频，无法取帧');
+  const t = Math.round(vid.currentTime*100)/100;
+  $('#btn-cap').disabled = true; $('#caphint').textContent = '取帧中…';
+  try{
+    const r = await fetch('/api/capture', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({t})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '取帧失败');
+    if (items.some(x => Math.abs(x.t - j.t) < 0.02)) { toast('这一帧已经取过了'); }
+    else {
+      items.push({t: j.t, ct: j.t, s: j.image, full: j.image, manual: true, on: true});
+      items.sort((a,b)=>a.t-b.t);
+      toast('已加入 ' + fmt(j.t));
+    }
+    render();
+    const el = document.querySelector('.it[data-i="' + items.findIndex(x=>Math.abs(x.t-j.t)<0.03) + '"]');
+    if (el) el.scrollIntoView({block:'center', behavior:'smooth'});
+  }catch(err){ toast('失败：' + err.message); }
+  finally{ $('#btn-cap').disabled = false; $('#caphint').textContent = '拖到有内容的那一帧，按一下'; }
+}
+$('#btn-cap').addEventListener('click', capture);
+
+function hotkeys(e){
+  if (e.key === 'Escape'){ $('#lb').classList.remove('open'); return; }
+  const ae = document.activeElement;
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(ae && ae.tagName || '');
+  if (typing) return;
+  if (e.key === 'y' || e.key === 'Y'){ e.preventDefault(); e.stopPropagation(); capture(); return; }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); e.stopPropagation(); step(e.shiftKey ? -1 : -1/FPS); return; }
+  if (e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); step(e.shiftKey ? 1 : 1/FPS); return; }
+  if (e.key === ' ' && ae && ae.tagName !== 'BUTTON'){
+    /* 焦点已从 <video> 交还页面，空格不再由播放器处理，这里自己切播放/暂停 */
+    e.preventDefault(); e.stopPropagation();
+    if (vid){ vid.paused ? vid.play() : vid.pause(); }
+    return;
+  }
+}
+/* 捕获阶段绑定在 window 上：点过视频后焦点会留在 <video>/播放器控件里，
+   冒泡阶段的 document 监听收不到按键（播放器先吃掉），捕获阶段才能抢到。 */
+window.addEventListener('keydown', hotkeys, true);
+
+$('#btn-save').addEventListener('click', async () => {
+  const out = items.filter(x=>x.on).sort((a,b)=>a.t-b.t).map((x,k)=>({
+    image: x.full || x.s, t: Math.round(x.t*10)/10, group: k+1
+  }));
+  if (!out.length) return toast('一个都没勾，先勾几页');
+  try{
+    const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({items: out})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '保存失败');
+    toast('已保存 ' + out.length + ' 页 → ' + j.path);
+  }catch(err){ toast('保存失败：' + err.message); }
+});
+
+/* ---------- 初始化：从 /api/state 拿课节目录的现状 ---------- */
+async function init(){
+  let st;
+  try{
+    const r = await fetch('/api/state');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    st = await r.json();
+  }catch(err){
+    $('#grid').innerHTML = '<div class="empty">读不到 /api/state（' + err.message
+      + '）。<br>本页必须由 pick_server.py 起服务后从 http://127.0.0.1:&lt;端口&gt;/videopick.html 打开，不能直接双击。</div>';
+    return;
+  }
+  Object.assign(D, st);
+  FPS = D.fps || 25;
+  items = (D.items || []).map(x => ({...x, on: !!x.on}));
+  document.title = '视频取帧工作台 · ' + (D.title || '');
+  $('#title').textContent = D.title || '取帧工作台';
+
+  HASVIDEO = !!D.video;
+  const wrap = $('#vwrap');
+  if (HASVIDEO){
+    wrap.innerHTML = '<video src="' + encodeURI(D.video) + '" controls preload="metadata" playsinline></video>';
+    vid = wrap.querySelector('video');
+    vid.addEventListener('timeupdate', tick);
+    vid.addEventListener('loadedmetadata', () => { D.dur = vid.duration; tick(); });
+    ['seeked','play','pause'].forEach(ev => vid.addEventListener(ev, tick));
+    /* 鼠标点完播放器后把焦点还给页面，避免出现「视频被选中」的焦点框，
+       也让快捷键始终可用（浏览器地址栏同样会抢焦点，点一下页面即可）。 */
+    const dropFocus = () => { if (document.activeElement === vid) vid.blur(); };
+    ['pointerup','mouseup','click','seeked','pause'].forEach(ev => vid.addEventListener(ev, dropFocus));
+    vid.addEventListener('keyup', dropFocus);
+  } else {
+    wrap.innerHTML = '<div class="novid">这一节目录里没有视频文件，无法取帧。<br>把视频放进课节目录后刷新本页即可。</div>';
+    document.querySelectorAll('[data-step]').forEach(b => b.style.display = 'none');
+    ['#btn-cap','#btn-zoom'].forEach(s => { const el = $(s); el.style.display = 'none'; });
+    $('#caphint').textContent = '没有视频文件';
+    $('.tnow').style.display = 'none';
+    document.querySelectorAll('.ctrl .hintline').forEach(x => x.style.display = 'none');
+  }
+  render(); tick();
+}
+init();
+</script>
+</body>
+</html>
