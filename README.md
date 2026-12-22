@@ -7,6 +7,20 @@
 - 分工：设计层（CSS）与逻辑层（JS）由技能固定提供，模型只负责结构层——规划章节、选组件、写内容、配置交互数据。
 - 两种输入：现成教案（PDF / PPTX / DOCX / Markdown / 纯文本），或课堂实录素材（PPT 帧图 + 板书帧 + 字幕转录）。
 
+## 效果展示
+
+页面顶部：hero 主线卡 + 章节目录（每章带打卡态）+ 课堂投影配图。
+
+![课件页面顶部](docs/preview/01-page-top.png)
+
+正文：公式全部由 KaTeX 渲染，长式独占一行、只在真溢出时横向滚动。
+
+![公式与推导排版](docs/preview/02-formulas.png)
+
+例题双层：易读解析 + 可展开的考场标准解答，配课堂投影实拍图（可点击放大）。
+
+![例题、课堂补充与投影配图](docs/preview/03-example-with-slide.png)
+
 ## 1. 三条路径的依赖矩阵
 
 | 路径 | 输入 | 需要的额外依赖 |
@@ -104,6 +118,7 @@ assets/
   theme.css  courseware.js  page.template.html  katex.inline.css   锁定产物，不要改
   videopick.html  box_selector.html                              工作台与框选页
 templates/sample.cw.html     完整范例
+docs/preview/                README 的效果展示截图
 tests/                       回归测试（python3 -m unittest discover -s tests -v）
 ```
 
