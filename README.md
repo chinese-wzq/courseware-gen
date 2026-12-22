@@ -23,6 +23,16 @@
 
 ![例题、课堂补充与投影配图](docs/preview/03-example-with-slide.png)
 
+## 安装
+
+把仓库地址发给你自己的 agent，让它把这个技能装上就行：
+
+```
+https://github.com/chinese-wzq/courseware-gen
+```
+
+例如直接对它说：「把 https://github.com/chinese-wzq/courseware-gen 安装成你的技能」。
+
 ## 1. 三条路径的依赖矩阵
 
 | 路径 | 输入 | 需要的额外依赖 |
