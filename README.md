@@ -1,5 +1,7 @@
 # courseware-gen
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
+
 把教案、讲义、课件或一节课的回放素材，变成**单文件、可离线打开的交互式教学 HTML**。
 
 - 输出：一个 `.html`，零外链（字体、公式、配图全部内联），双击即可打开；手机端自适应。
