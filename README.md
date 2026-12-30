@@ -36,6 +36,7 @@ https://github.com/chinese-wzq/courseware-gen
 ## 使用
 
 想要生成教案，直接告诉你的 agent：「使用 courseware-gen 技能，帮我把这几个视频转成教案」。
+
 想要检查生成的教案，告诉你的 agent：「使用 courseware-gen 技能，帮我审查生成的教案」。
 
 ## 1. 三条路径的依赖矩阵
