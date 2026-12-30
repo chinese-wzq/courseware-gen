@@ -36,6 +36,7 @@ metadata:
 | `references/mobile.md` | 检查手机端行为、写自定义 SVG 时 |
 | `references/theme.md` | 需要局部样式微调、确认配色语义时 |
 | `references/check.md` | 质检报错时查对应修法 |
+| `references/audit.md` | **用户要求「审计」成品课件时**：从语言可读性与有据性（出处+数学正确性）审查并直接完善课件 |
 | `scripts/extract_source.py` | 输入是 PDF/PPTX/DOCX 时 |
 | `scripts/ppt_to_pdf.py` | 公式密集型 PPT/PPTX/ODP 转 PDF（WPS 原生，依赖 pywpsrpc；无后端回退） |
 | `scripts/pdf_to_images.py` | PDF 一键转逐页图片、清单、总览图和子代理提示词 |
@@ -256,6 +257,10 @@ python3 scripts/smoke_test.py --file "<工作目录>/课件.html"
 ### 6. 交付
 
 用 `present_files` 把 HTML 交给用户，附一句话说明章节数与交互点。**不要描述自己看不到的视觉效果，不要给页面打审美分数**；请用户目视验证并提出修改点。用户反馈后再改 `*.cw.html`、重新构建、重新质检。
+
+### 7. 审计与完善（用户说「审计」时）
+
+读 `references/audit.md`。含义固定为：从**语言可读性**（讲得好不好、是否通俗易懂）与**有据性**（出处核对 + 数学正确性）两个角度审查成品课件，并**直接修改源教案、重建、质检**，使其更易懂；结论只在对话里给，不写报告文件。每份课件单独派一个子代理并行执行（派发方式与模型见 `PREFERENCES.md`），主代理只派发与验收。
 
 ## 编写规范
 

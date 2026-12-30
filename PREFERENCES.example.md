@@ -21,6 +21,14 @@
 - 每节课单独派一个子代理写稿，主代理只派发与验收：`是`
 - 子代理类型：`general-purpose`
 
+## 课件审计的分工
+
+- 每份课件单独派一个子代理审计并完善，主代理只派发与验收：`是`
+- 派发方式：`create_chat_session`（新建独立会话，带回 `callbackMode="supervise"`），不用 Agent 工具
+- 审计子代理的模型：`deepseek-v4.1-flash`（经济型 Flash；换模型时改这一行，多份课件并行派发）
+- 模型不可用时停止派发并报告，不自动切换
+- 审计结论只在对话里给，不写报告文件
+
 ## 其他
 
 - 交付前质检：`check.py` 必须 `FAIL 0`；`smoke_test.py` 有 playwright 时顺手跑一次
